@@ -1,0 +1,33 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "Собрать проект",
+            "command": "g++.exe",
+            "args": [
+                "-std=c++20",
+                "-fdiagnostics-color=always",
+                "-g",
+                "-Wall",
+                "-Wextra",
+                "${workspaceFolder}/main.cpp",
+                "${workspaceFolder}/utils.cpp",
+                "${workspaceFolder}/pipe.cpp",
+                "${workspaceFolder}/cs_station.cpp",
+                "${workspaceFolder}/gts.cpp",
+                "-o",
+                "${workspaceFolder}/app.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": ["$gcc"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "Сборка всех cpp файлов"
+        }
+    ]
+}
