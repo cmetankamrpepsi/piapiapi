@@ -20,16 +20,22 @@ bool Pipe::isInRepair() const { return inRepair; }
 
 bool Pipe::setKilometerMark(const string& km) {
     if (km.empty()) return false;
-    kilometer_mark = km; return true;
+    kilometer_mark = km;
+    return true;
 }
+
 bool Pipe::setLength(double len) {
     if (len <= 0 || len > 100000) return false;
-    length = len; return true;
+    length = len;
+    return true;
 }
+
 bool Pipe::setDiameter(int diam) {
     if (diam <= 0) return false;
-    diameter = diam; return true;
+    diameter = diam;
+    return true;
 }
+
 void Pipe::setInRepair(bool repair) { inRepair = repair; }
 
 Pipe inputPipe() {
@@ -41,9 +47,11 @@ Pipe inputPipe() {
 }
 
 void printPipe(const Pipe& p) {
-    cout << "\nID: " << p.getId() << "\nНазвание/отметка: " << p.getKilometerMark()
-         << "\nДлина: " << p.getLength() << "\nДиаметр: " << p.getDiameter()
-         << "\nВ ремонте: " << (p.isInRepair() ? "Да" : "Нет") << "\n";
+    cout << "  ID=" << p.getId()
+         << " | Название: " << p.getKilometerMark()
+         << " | Длина: " << p.getLength()
+         << " | Диаметр: " << p.getDiameter()
+         << " | Ремонт: " << (p.isInRepair() ? "Да" : "Нет") << "\n";
 }
 
 void editPipe(Pipe& p) {
@@ -56,5 +64,4 @@ void editPipe(Pipe& p) {
     case 3: p.setDiameter(get_int_Input("Новый диаметр: ", 1, 100000)); break;
     case 4: p.setInRepair(get_int_Input("В ремонте? (1 - Да, 0 - Нет): ", 0, 1) == 1); break;
     }
-    logAction("Отредактирована труба ID " + to_string(p.getId()));
 }

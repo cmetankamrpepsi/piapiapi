@@ -1,15 +1,12 @@
 #pragma once
 #include <string>
-#include <iostream>
 
 class CS {
-private:
     int id;
     std::string CS_name;
     int workshops_numbers;
     int work_workshop_numbers;
     int stationClass;
-
 public:
     CS(const std::string& name, int workshops, int working, int station);
     CS(int loadedId, const std::string& name, int workshops, int working, int station);

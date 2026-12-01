@@ -1,15 +1,12 @@
 #pragma once
 #include <string>
-#include <iostream>
 
 class Pipe {
-private:
     int id;
     std::string kilometer_mark;
     double length;
     int diameter;
     bool inRepair;
-
 public:
     Pipe(const std::string& km, double len, int diam, bool repair);
     Pipe(int loadedId, const std::string& km, double len, int diam, bool repair);
@@ -26,7 +23,6 @@ public:
     void setInRepair(bool repair);
 };
 
-// Функции для работы с трубой (вынесены из класса для удобства)
 Pipe inputPipe();
 void printPipe(const Pipe& p);
 void editPipe(Pipe& p);

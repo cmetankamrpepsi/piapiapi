@@ -5,10 +5,12 @@
 using namespace std;
 
 CS::CS(const string& name, int workshops, int working, int station)
-    : id(generateId()), CS_name(name), workshops_numbers(workshops), work_workshop_numbers(working), stationClass(station) {}
+    : id(generateId()), CS_name(name), workshops_numbers(workshops),
+      work_workshop_numbers(working), stationClass(station) {}
 
 CS::CS(int loadedId, const string& name, int workshops, int working, int station)
-    : id(loadedId), CS_name(name), workshops_numbers(workshops), work_workshop_numbers(working), stationClass(station) {
+    : id(loadedId), CS_name(name), workshops_numbers(workshops),
+      work_workshop_numbers(working), stationClass(station) {
     reserveId(loadedId);
 }
 
@@ -36,9 +38,12 @@ CS inputCS() {
 }
 
 void printCS(const CS& c) {
-    cout << "\nID: " << c.getId() << "\nНазвание: " << c.getName()
-         << "\nВсего цехов: " << c.getWorkshopsNumbers() << "\nЦехов в работе: " << c.getWorkWorkshopNumbers()
-         << "\nКласс станции: " << c.getStationClass() << "\nНезадействовано: " << c.getUnusedPercentage() << "%\n";
+    cout << "  ID=" << c.getId()
+         << " | Название: " << c.getName()
+         << " | Цехов: " << c.getWorkshopsNumbers()
+         << " | Работает: " << c.getWorkWorkshopNumbers()
+         << " | Класс: " << c.getStationClass()
+         << " | Незадейств.: " << c.getUnusedPercentage() << "%\n";
 }
 
 void editCS(CS& c) {
@@ -56,5 +61,4 @@ void editCS(CS& c) {
     case 3: c.setWorkWorkshopNumbers(get_int_Input("Количество работающих цехов: ", 0, c.getWorkshopsNumbers())); break;
     case 4: c.setStationClass(get_int_Input("Класс станции (1-3): ", 1, 3)); break;
     }
-    logAction("Отредактирована КС ID " + to_string(c.getId()));
 }
