@@ -10,9 +10,7 @@ CS::CS(const string& name, int workshops, int working, int station)
 
 CS::CS(int loadedId, const string& name, int workshops, int working, int station)
     : id(loadedId), CS_name(name), workshops_numbers(workshops),
-      work_workshop_numbers(working), stationClass(station) {
-    reserveId(loadedId);
-}
+      work_workshop_numbers(working), stationClass(station) {}
 
 int CS::getId() const { return id; }
 const string& CS::getName() const { return CS_name; }

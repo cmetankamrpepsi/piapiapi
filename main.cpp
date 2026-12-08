@@ -7,21 +7,42 @@
 
 using namespace std;
 
+static void runMenu();
+
 int main(int argc, char* argv[]) {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
     setlocale(LC_ALL, ".UTF-8");
 
+    ifstream replayFile;
+    streambuf* consoleInput = cin.rdbuf();
     if (argc > 1) {
-        ifstream replayFile(argv[1]);
-        if (replayFile.is_open()) {
-            cin.rdbuf(replayFile.rdbuf());
-            cout << "[РЕПЛЕЙ] Читаю ввод из файла: " << argv[1] << endl;
+        replayFile.open(argv[1]);
+        if (!replayFile) {
+            cerr << "Не удалось открыть файл реплея: " << argv[1] << '\n';
+            return 1;
         }
-    } else {
-        initLogFile();
+        cin.rdbuf(replayFile.rdbuf());
+        cout << "[РЕПЛЕЙ] Читаю ввод из файла: " << argv[1] << '\n';
+    } else if (!initLogFile()) {
+        cerr << "Не удалось открыть журнал ввода\n";
+        return 1;
     }
 
+    int status = 0;
+    try {
+        runMenu();
+    } catch (const EndOfInput&) {
+        cout << "\nВвод завершён\n";
+    } catch (const std::exception& error) {
+        cerr << error.what() << '\n';
+        status = 1;
+    }
+    cin.rdbuf(consoleInput);
+    return status;
+}
+
+static void runMenu() {
     GTS gts;
 
     while (true) {
@@ -55,7 +76,7 @@ int main(int argc, char* argv[]) {
         case 5: gts.batchCSOperations(); break;
         case 6: gts.saveData(); break;
         case 7: gts.loadData(); break;
-        case 0: return 0;
+        case 0: return;
         }
     }
 }

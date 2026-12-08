@@ -6,7 +6,9 @@
 
 extern std::ofstream g_logFile;
 
-void initLogFile();
+struct EndOfInput {};
+
+bool initLogFile();
 
 int generateId();
 void reserveId(int id);

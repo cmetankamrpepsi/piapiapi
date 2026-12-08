@@ -8,9 +8,7 @@ Pipe::Pipe(const string& km, double len, int diam, bool repair)
     : id(generateId()), kilometer_mark(km), length(len), diameter(diam), inRepair(repair) {}
 
 Pipe::Pipe(int loadedId, const string& km, double len, int diam, bool repair)
-    : id(loadedId), kilometer_mark(km), length(len), diameter(diam), inRepair(repair) {
-    reserveId(loadedId);
-}
+    : id(loadedId), kilometer_mark(km), length(len), diameter(diam), inRepair(repair) {}
 
 int Pipe::getId() const { return id; }
 const string& Pipe::getKilometerMark() const { return kilometer_mark; }

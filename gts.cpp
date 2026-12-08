@@ -1,9 +1,16 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #include "gts.hpp"
 #include "utils.hpp"
 #include <iostream>
 #include <fstream>
 #include <algorithm>
-#include <cctype>
+#include <cmath>
+#include <iomanip>
+#include <limits>
+#include <sstream>
 
 using namespace std;
 
@@ -17,12 +24,27 @@ void GTS::printAll() const {
     else for (const auto& [id, c] : stations) printCS(c);
 }
 
+static wstring toWideString(const string& text) {
+    int byteCount = static_cast<int>(text.size());
+    int length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.data(), byteCount, nullptr, 0);
+    if (length == 0) return {};
+    wstring result(length, L'\0');
+    MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.data(), byteCount, result.data(), length);
+    return result;
+}
+
 bool containsIgnoreCase(const string& str, const string& substr) {
     if (substr.empty()) return true;
-    string a = str, b = substr;
-    for (auto& c : a) c = tolower((unsigned char)c);
-    for (auto& c : b) c = tolower((unsigned char)c);
-    return a.find(b) != string::npos;
+    const wstring text = toWideString(str);
+    const wstring query = toWideString(substr);
+    if (query.empty() || query.size() > text.size()) return false;
+
+    int length = static_cast<int>(query.size());
+    for (size_t offset = 0; offset <= text.size() - query.size(); ++offset) {
+        if (CompareStringOrdinal(text.data() + offset, length, query.data(), length, TRUE) == CSTR_EQUAL)
+            return true;
+    }
+    return false;
 }
 
 set<int> GTS::searchPipes() {
@@ -240,6 +262,7 @@ void GTS::saveData() {
     ofstream out(filename);
     if (!out.is_open()) { cout << "Ошибка открытия файла\n"; return; }
 
+    out << setprecision(numeric_limits<double>::max_digits10);
     out << "PIPES\n";
     for (const auto& [id, p] : pipes) {
         out << p.getId() << " " << p.getKilometerMark() << " "
@@ -252,7 +275,32 @@ void GTS::saveData() {
             << c.getWorkshopsNumbers() << " " << c.getWorkWorkshopNumbers() << " "
             << c.getStationClass() << "\n";
     }
-    cout << "Сохранено\n";
+    out.close();
+    cout << (out ? "Сохранено\n" : "Ошибка записи файла\n");
+}
+
+// В каждой записи после названия идут три числовых поля.
+static bool splitRecord(const string& line, int& id, string& name, istringstream& fields) {
+    istringstream record(line);
+    char separator;
+    string rest;
+    if (!(record >> id) || id <= 0 || id == numeric_limits<int>::max() ||
+        !record.get(separator) || (separator != ' ' && separator != '\t') ||
+        !getline(record, rest))
+        return false;
+
+    size_t boundary = rest.size();
+    for (int i = 0; i < 3; ++i) {
+        if (boundary == 0) return false;
+        size_t end = rest.find_last_not_of(" \t", boundary - 1);
+        if (end == string::npos) return false;
+        boundary = rest.find_last_of(" \t", end);
+        if (boundary == string::npos) return false;
+    }
+
+    name = rest.substr(0, boundary);
+    fields.str(rest.substr(boundary + 1));
+    return !name.empty();
 }
 
 void GTS::loadData() {
@@ -260,28 +308,60 @@ void GTS::loadData() {
     ifstream in(filename);
     if (!in.is_open()) { cout << "Ошибка открытия файла\n"; return; }
 
-    pipes.clear();
-    stations.clear();
-
-    string section;
-    in >> section;
-    while (in) {
-        if (section == "PIPES") {
-            int id; string km; double len; int diam; bool rep;
-            while (in >> id >> km >> len >> diam >> rep) {
-                pipes.emplace(id, Pipe(id, km, len, diam, rep));
-            }
-            in.clear();
-            in >> section;
-        } else if (section == "STATIONS") {
-            int id; string name; int ws, ww, cls;
-            while (in >> id >> name >> ws >> ww >> cls) {
-                stations.emplace(id, CS(id, name, ws, ww, cls));
-            }
-            break;
-        } else {
-            break;
-        }
+    string line;
+    if (!getline(in, line) || line != "PIPES") {
+        cout << "Ошибка загрузки: ожидался заголовок PIPES\n";
+        return;
     }
+
+    decltype(pipes) loadedPipes;
+    decltype(stations) loadedStations;
+    bool readingStations = false;
+    int maxId = 0;
+    int lineNumber = 1;
+    while (getline(in, line)) {
+        ++lineNumber;
+        if (line == "STATIONS" && !readingStations) {
+            readingStations = true;
+            continue;
+        }
+
+        int id;
+        string name;
+        istringstream fields;
+        char extra;
+        bool valid = false;
+        if (splitRecord(line, id, name, fields)) {
+            if (readingStations) {
+                int total, active, stationClass;
+                if (fields >> total >> active >> stationClass && !(fields >> extra) &&
+                    total >= 1 && total <= 100 && active >= 0 && active <= total &&
+                    stationClass >= 1 && stationClass <= 3) {
+                    valid = loadedStations.try_emplace(id, id, name, total, active, stationClass).second;
+                }
+            } else {
+                double length;
+                int diameter, repair;
+                if (fields >> length >> diameter >> repair && !(fields >> extra) &&
+                    isfinite(length) && length > 0 && length <= 100000 &&
+                    diameter >= 1 && diameter <= 100000 && (repair == 0 || repair == 1)) {
+                    valid = loadedPipes.try_emplace(id, id, name, length, diameter, repair == 1).second;
+                }
+            }
+        }
+        if (!valid) {
+            cout << "Ошибка загрузки: некорректная запись в строке " << lineNumber << '\n';
+            return;
+        }
+        maxId = max(maxId, id);
+    }
+    if (in.bad() || !in.eof() || !readingStations) {
+        cout << "Ошибка загрузки: не удалось прочитать обе секции\n";
+        return;
+    }
+
+    pipes.swap(loadedPipes);
+    stations.swap(loadedStations);
+    reserveId(maxId);
     cout << "Загружено. Труб: " << pipes.size() << ", КС: " << stations.size() << '\n';
 }
