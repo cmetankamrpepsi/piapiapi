@@ -14,6 +14,20 @@
 
 using namespace std;
 
+void GTS::addPipe(const Pipe& pipe) {
+    if (pipes.emplace(pipe.getId(), pipe).second)
+        cout << "Добавлена. ID: " << pipe.getId() << '\n';
+    else
+        cout << "Труба с таким ID уже существует\n";
+}
+
+void GTS::addCS(const CS& station) {
+    if (stations.emplace(station.getId(), station).second)
+        cout << "Добавлена. ID: " << station.getId() << '\n';
+    else
+        cout << "КС с таким ID уже существует\n";
+}
+
 void GTS::printAll() const {
     cout << "\nТРУБЫ\n";
     if (pipes.empty()) cout << "Нет труб\n";

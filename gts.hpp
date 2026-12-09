@@ -11,9 +11,8 @@
 
 class GTS {
 public:
-    std::unordered_map<int, Pipe> pipes;
-    std::unordered_map<int, CS> stations;
-
+    void addPipe(const Pipe& pipe);
+    void addCS(const CS& station);
     void printAll() const;
     void saveData();
     void loadData();
@@ -22,6 +21,9 @@ public:
     void batchCSOperations();
 
 private:
+    std::unordered_map<int, Pipe> pipes;
+    std::unordered_map<int, CS> stations;
+
     std::set<int> searchPipes();
     std::set<int> searchCS();
     void redactPipes(std::set<int>& targets);

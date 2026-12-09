@@ -55,25 +55,33 @@ void GTS::batchOperations(
         return;
     }
 
-    switch (act) {
-    case 1:
-        if (targets.size() == 1) {
-            editOneFunc(container.at(*targets.begin()));
-        } else {
-            redactFunc(targets);
-        }
-        break;
-    case 2:
-        for (int id : targets) {
-            cout << "\n--- " << objName << " ID " << id << " ---\n";
-            printFunc(container.at(id));
-            editOneFunc(container.at(id));
-        }
-        break;
-    case 3:
-    case 4:
+    if (act == 3 || act == 4) {
         for (int id : targets) container.erase(id);
         cout << "Удалено " << objName << ": " << targets.size() << '\n';
-        break;
+        return;
     }
+
+    if (targets.size() == 1) {
+        editOneFunc(container.at(*targets.begin()));
+        return;
+    }
+
+    if (act == 2) {
+        cout << "1. Пакетное редактирование выбранных объектов\n";
+        cout << "2. Индивидуальное редактирование каждого объекта\n";
+        cout << "0. Отмена\n";
+        int editMode = get_int_Input("Выберите режим: ", 0, 2);
+        if (editMode == 0) return;
+        if (editMode == 2) {
+            for (int id : targets) {
+                T& object = container.at(id);
+                cout << "\n--- " << objName << " ID " << id << " ---\n";
+                printFunc(object);
+                editOneFunc(object);
+            }
+            return;
+        }
+    }
+
+    redactFunc(targets);
 }

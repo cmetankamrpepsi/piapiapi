@@ -59,18 +59,8 @@ static void runMenu() {
         int choice = get_int_Input("Ваш выбор: ", 0, 7);
 
         switch (choice) {
-        case 1: {
-            Pipe p = inputPipe();
-            gts.pipes.emplace(p.getId(), p);
-            cout << "Добавлена. ID: " << p.getId() << '\n';
-            break;
-        }
-        case 2: {
-            CS c = inputCS();
-            gts.stations.emplace(c.getId(), c);
-            cout << "Добавлена. ID: " << c.getId() << '\n';
-            break;
-        }
+        case 1: gts.addPipe(inputPipe()); break;
+        case 2: gts.addCS(inputCS()); break;
         case 3: gts.printAll(); break;
         case 4: gts.batchPipeOperations(); break;
         case 5: gts.batchCSOperations(); break;
